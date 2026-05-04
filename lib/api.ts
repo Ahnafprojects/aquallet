@@ -7,6 +7,7 @@ export interface CustomerData {
   id: string;
   name: string;
   saldo: number;
+  lowBalance: boolean;
   volume: number;
   flowRate: number;
   valve: boolean;
@@ -28,6 +29,7 @@ interface RawCustomer {
   id: string;
   nama: string;
   saldo: number;
+  low_balance?: boolean;
   volume: number;
   flowRate: number;
   valve: boolean;
@@ -76,6 +78,7 @@ export async function fetchCustomer(id: string): Promise<CustomerData> {
     id: raw.id,
     name: raw.nama,
     saldo: raw.saldo,
+    lowBalance: raw.low_balance ?? raw.saldo <= 5,
     volume: raw.volume,
     flowRate: raw.flowRate,
     valve: raw.valve,

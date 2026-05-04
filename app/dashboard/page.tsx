@@ -15,6 +15,7 @@ export default function DashboardPage() {
   const [customerName, setCustomerName] = useState<string>("");
   const [showModal, setShowModal] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
 
   useEffect(() => {
     const id = localStorage.getItem("aquallet_customer_id");
@@ -32,6 +33,12 @@ export default function DashboardPage() {
   useEffect(() => {
     if (data) setLastUpdated(new Date());
   }, [data]);
+
+  useEffect(() => {
+    if (!data?.lowBalance) {
+      setBannerDismissed(false);
+    }
+  }, [data?.lowBalance]);
 
   const handleLogout = () => {
     localStorage.removeItem("aquallet_customer_id");
@@ -155,8 +162,49 @@ export default function DashboardPage() {
         {/* ── DASHBOARD DATA ── */}
         {data && (
           <div className="space-y-3">
+            {data.lowBalance && !bannerDismissed && (
+              <div className="relative overflow-hidden rounded-2xl border border-[#ff9100]/40 bg-[#ff9100]/16 px-4 py-4 shadow-[0_0_24px_rgba(255,145,0,0.16)] animate-warning-pulse">
+                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.12),transparent_60%)] pointer-events-none" />
+                <button
+                  onClick={() => setBannerDismissed(true)}
+                  className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 bg-black/10 text-[#5d2f00] transition-colors hover:bg-black/15"
+                  aria-label="Tutup peringatan saldo"
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
+                    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                  </svg>
+                </button>
+                <div className="relative z-10 pr-10">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#b85b00]/25 bg-[#fff3e0]/35">
+                      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-[#8a4300]">
+                        <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                      </svg>
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-[11px] font-mono font-bold uppercase tracking-[0.24em] text-[#7a3b00]/80">
+                        Low Balance Warning
+                      </p>
+                      <p className="mt-1 text-sm font-syne font-bold leading-snug text-[#4a2500]">
+                        Saldo kamu hampir habis! Segera masukkan token sebelum air terputus.
+                      </p>
+                      <button
+                        onClick={() => setShowModal(true)}
+                        className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#4a2500] px-4 py-2.5 text-sm font-syne font-bold text-[#ffd39b] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#331800]"
+                      >
+                        <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current">
+                          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+                        </svg>
+                        Input Token Sekarang
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Saldo card — full width */}
-            <SaldoCard saldo={data.saldo} valve={data.valve} />
+            <SaldoCard saldo={data.saldo} valve={data.valve} lowBalance={data.lowBalance} />
 
             {/* Volume + Flow — 2 col */}
             <div className="grid grid-cols-2 gap-3">
