@@ -24,7 +24,7 @@ Aplikasi web pelanggan untuk sistem PDAM prepaid **Aquantum**. Dibangun dengan N
 | Halaman | Deskripsi |
 |---------|-----------|
 | **Login** `/` | Input ID Pelanggan, verifikasi ke backend, simpan sesi di `localStorage` |
-| **Dashboard** `/dashboard` | Saldo, volume pemakaian, debit air, grafik 7 hari, tombol topup |
+| **Dashboard** `/dashboard` | Saldo, volume pemakaian, debit air, grafik 7 hari, tombol topup, dan warning low balance |
 | **Modal Token** | Input kode token, tampilkan hasil sukses / gagal secara instan |
 
 **Tema visual:**
@@ -158,6 +158,9 @@ aquallet/
 - Memanggil `useCustomerData` yang poll tiap 3 detik
 - Menampilkan indikator `LIVE` / `OFFLINE` berdasarkan status koneksi
 - Menampilkan waktu pembaruan data terakhir
+- Jika `lowBalance = true`, tampil banner warning oranye di atas dashboard
+- Tombol `Input Token Sekarang` pada banner langsung membuka modal token
+- Banner dapat di-dismiss dengan tombol `X`
 - Tombol logout menghapus sesi dan redirect ke login
 
 ### `SaldoCard`
@@ -166,11 +169,14 @@ aquallet/
 |------|------|------------|
 | `saldo` | `number` | Saldo kredit pelanggan |
 | `valve` | `boolean` | Status valve (`true` = AKTIF) |
+| `lowBalance` | `boolean` | Penanda saldo hampir habis |
 
 - Angka saldo beranimasi smooth (easing cubic) saat nilai berubah
 - Badge **AKTIF** (hijau) / **NONAKTIF** (merah) sesuai status valve
 - Estimasi liter = `saldo × 10`
-- Efek glow pulse berulang
+- Saldo normal (`> 5`) tetap hijau
+- Saldo hampir habis (`<= 5`) berubah oranye dengan glow oranye
+- Efek glow pulse berulang menyesuaikan status saldo
 
 ### `VolumeCard`
 
@@ -234,8 +240,14 @@ Field backend dipetakan ke interface frontend:
 | Field Backend | Field Frontend |
 |---------------|----------------|
 | `nama` | `name` |
+| `low_balance` | `lowBalance` |
 | `per_pelanggan[].data[].tanggal` | `dailyUsage[].date` |
 | `per_pelanggan[].data[].volume` | `dailyUsage[].liters` |
+
+Perilaku `lowBalance` di dashboard:
+
+- `true`: tampil banner warning + kartu saldo oranye
+- `false`: banner disembunyikan + kartu saldo tetap hijau
 
 ### `submitToken(customerId, token)`
 
@@ -260,9 +272,19 @@ Field respons backend dipetakan ke interface frontend:
 2. Masukkan ID Pelanggan (P001 / P002 / P003 / P004)
 3. Klik "Masuk" → backend divalidasi → redirect ke /dashboard
 4. Dashboard otomatis memperbarui data tiap 3 detik
-5. Klik "Input Token Isi Ulang" → masukkan kode token numerik
-6. Token valid → saldo bertambah, dashboard diperbarui instan
-7. Klik avatar / tombol logout → sesi dihapus, kembali ke login
+5. Jika saldo `<= 5`, banner warning muncul otomatis
+6. Klik "Input Token Isi Ulang" atau "Input Token Sekarang" di banner
+7. Masukkan kode token numerik
+8. Token valid → saldo bertambah, dashboard diperbarui instan
+9. Klik avatar / tombol logout → sesi dihapus, kembali ke login
+
+### Uji Cepat Low Balance
+
+1. Login dengan pelanggan `P003` untuk langsung melihat kondisi saldo rendah.
+2. Pastikan banner warning muncul di atas dashboard.
+3. Pastikan kartu saldo berubah ke warna oranye.
+4. Klik `Input Token Sekarang` dan verifikasi modal token terbuka.
+5. Klik `X` pada banner dan verifikasi banner tertutup.
 ```
 
 **Token bawaan backend untuk uji coba:**
