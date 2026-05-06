@@ -37,11 +37,11 @@ Aplikasi web pelanggan untuk sistem PDAM prepaid **Aquantum**. Dibangun dengan N
 
 ## Persyaratan
 
-| Kebutuhan | Versi minimum |
-|-----------|---------------|
-| Node.js | v18 atau lebih baru |
-| npm | v9 atau lebih baru |
-| Aquantum Backend | berjalan di `http://localhost:3000` |
+| Kebutuhan         | Versi minimum |
+|-------------------|---------------|
+| Node.js           | v18 atau lebih baru |
+| npm               | v9 atau lebih baru  |
+| Aquantum Backend  | berjalan di `http://localhost:3000` |
 
 > Pastikan server backend sudah aktif sebelum menjalankan Aquallet.
 
@@ -50,10 +50,7 @@ Aplikasi web pelanggan untuk sistem PDAM prepaid **Aquantum**. Dibangun dengan N
 ## Instalasi
 
 ```bash
-# 1. Masuk ke direktori aquallet
 cd aquallet
-
-# 2. Install semua dependency
 npm install
 ```
 
@@ -68,6 +65,11 @@ npm run dev
 
 Aplikasi berjalan di **`http://localhost:3001`**
 
+> Jika port 3001 sudah terpakai oleh proses lain, jalankan manual di port berbeda:
+> ```bash
+> npx next dev -p 3002
+> ```
+
 ```bash
 # Build untuk produksi
 npm run build
@@ -75,8 +77,6 @@ npm run build
 # Jalankan hasil build
 npm start
 ```
-
-> Port 3001 dipilih agar tidak bentrok dengan backend yang berjalan di port 3000.
 
 ---
 
@@ -101,10 +101,9 @@ Jika backend berjalan di alamat atau port yang berbeda, ubah `destination` di fi
 Data pelanggan diperbarui setiap **3 detik** secara otomatis. Untuk mengubah interval, edit baris berikut di `hooks/useCustomerData.ts`:
 
 ```ts
-// Ubah 3000 ke nilai milidetik yang diinginkan
 intervalRef.current = setInterval(() => {
   load(false);
-}, 3000);
+}, 3000); // ubah 3000 ke nilai milidetik yang diinginkan
 ```
 
 ---
@@ -146,7 +145,7 @@ aquallet/
 
 ### Login (`app/page.tsx`)
 
-- Input ID Pelanggan (e.g. `P001`, `P002`)
+- Input ID Pelanggan (contoh: `P001`, `P002`)
 - Validasi ke `GET /api/customer/:id` sebelum masuk
 - Simpan `customerId` dan `nama` ke `localStorage`
 - Redirect otomatis ke `/dashboard` jika sesi sudah ada
@@ -158,40 +157,39 @@ aquallet/
 - Memanggil `useCustomerData` yang poll tiap 3 detik
 - Menampilkan indikator `LIVE` / `OFFLINE` berdasarkan status koneksi
 - Menampilkan waktu pembaruan data terakhir
-- Jika `lowBalance = true`, tampil banner warning oranye di atas dashboard
+- Jika `lowBalance = true`, tampil banner warning oranye dengan animasi pulse
 - Tombol `Input Token Sekarang` pada banner langsung membuka modal token
 - Banner dapat di-dismiss dengan tombol `X`
 - Tombol logout menghapus sesi dan redirect ke login
 
 ### `SaldoCard`
 
-| Prop | Tipe | Keterangan |
-|------|------|------------|
-| `saldo` | `number` | Saldo kredit pelanggan |
-| `valve` | `boolean` | Status valve (`true` = AKTIF) |
-| `lowBalance` | `boolean` | Penanda saldo hampir habis |
+| Prop         | Tipe      | Keterangan                     |
+|--------------|-----------|-------------------------------|
+| `saldo`      | `number`  | Saldo kredit pelanggan         |
+| `valve`      | `boolean` | Status valve (`true` = AKTIF)  |
+| `lowBalance` | `boolean` | Penanda saldo hampir habis     |
 
 - Angka saldo beranimasi smooth (easing cubic) saat nilai berubah
 - Badge **AKTIF** (hijau) / **NONAKTIF** (merah) sesuai status valve
 - Estimasi liter = `saldo × 10`
-- Saldo normal (`> 5`) tetap hijau
-- Saldo hampir habis (`<= 5`) berubah oranye dengan glow oranye
-- Efek glow pulse berulang menyesuaikan status saldo
+- Saldo normal (`> 5`) → warna hijau dengan glow hijau
+- Saldo hampir habis (`<= 5`) → warna oranye dengan glow oranye & animasi pulse
 
 ### `VolumeCard`
 
-| Prop | Tipe | Keterangan |
-|------|------|------------|
-| `volume` | `number` | Total liter air yang telah mengalir |
+| Prop     | Tipe     | Keterangan                               |
+|----------|----------|------------------------------------------|
+| `volume` | `number` | Total liter air yang telah mengalir      |
 
 - Tampilkan volume dalam liter dan konversi m³
 - Progress bar relatif terhadap 10.000 L baseline bulanan
 
 ### `FlowCard`
 
-| Prop | Tipe | Keterangan |
-|------|------|------------|
-| `flowRate` | `number` | Debit air saat ini (liter/menit) |
+| Prop       | Tipe     | Keterangan                          |
+|------------|----------|-------------------------------------|
+| `flowRate` | `number` | Debit air saat ini (liter/menit)    |
 
 - Bar visualizer 12 kolom beranimasi jika `flowRate > 0`
 - Indikator `LIVE` muncul saat air mengalir
@@ -199,11 +197,11 @@ aquallet/
 
 ### `TokenModal`
 
-| Prop | Tipe | Keterangan |
-|------|------|------------|
-| `customerId` | `string` | ID pelanggan aktif |
-| `onClose` | `() => void` | Callback tutup modal |
-| `onSuccess` | `(added, newSaldo) => void` | Callback setelah topup sukses |
+| Prop         | Tipe                              | Keterangan                        |
+|--------------|-----------------------------------|-----------------------------------|
+| `customerId` | `string`                          | ID pelanggan aktif                |
+| `onClose`    | `() => void`                      | Callback tutup modal              |
+| `onSuccess`  | `(added, newSaldo) => void`       | Callback setelah topup sukses     |
 
 - State machine: `idle → loading → success | error`
 - Sukses: tampilkan saldo yang ditambahkan dan estimasi liter
@@ -212,9 +210,9 @@ aquallet/
 
 ### `UsageChart`
 
-| Prop | Tipe | Keterangan |
-|------|------|------------|
-| `data` | `DailyUsage[]` | Array `{ date, liters }` 7 hari terakhir |
+| Prop   | Tipe           | Keterangan                        |
+|--------|----------------|-----------------------------------|
+| `data` | `DailyUsage[]` | Array `{ date, liters }` 7 hari   |
 
 - Recharts `AreaChart` dengan gradient fill
 - Custom tooltip dengan format angka Indonesia
@@ -236,18 +234,18 @@ GET /api/admin/usage-chart  → data pemakaian harian per pelanggan
 ```
 
 Field backend dipetakan ke interface frontend:
-
-| Field Backend | Field Frontend |
-|---------------|----------------|
-| `nama` | `name` |
-| `low_balance` | `lowBalance` |
-| `per_pelanggan[].data[].tanggal` | `dailyUsage[].date` |
-| `per_pelanggan[].data[].volume` | `dailyUsage[].liters` |
+J
+| Field Backend                              | Field Frontend       |
+|--------------------------------------------|----------------------|
+| `nama`                                     | `name`               |
+| `low_balance`                              | `lowBalance`         |
+| `per_pelanggan[].data[].tanggal`           | `dailyUsage[].date`  |
+| `per_pelanggan[].data[].volume`            | `dailyUsage[].liters`|
 
 Perilaku `lowBalance` di dashboard:
 
-- `true`: tampil banner warning + kartu saldo oranye
-- `false`: banner disembunyikan + kartu saldo tetap hijau
+- `true` → banner warning oranye + kartu saldo berubah oranye
+- `false` → banner tersembunyi + kartu saldo tetap hijau
 
 ### `submitToken(customerId, token)`
 
@@ -256,12 +254,10 @@ POST /api/customer/topup
 Body: { pelanggan_id: customerId, token }
 ```
 
-Field respons backend dipetakan ke interface frontend:
-
 | Field Backend | Field Frontend |
 |---------------|----------------|
-| `nilai` | `added` |
-| `saldo_baru` | `newSaldo` |
+| `nilai`       | `added`        |
+| `saldo_baru`  | `newSaldo`     |
 
 ---
 
@@ -269,28 +265,20 @@ Field respons backend dipetakan ke interface frontend:
 
 ```
 1. Buka http://localhost:3001
-2. Masukkan ID Pelanggan (P001 / P002 / P003 / P004)
+2. Masukkan ID Pelanggan (P001 atau P002)
 3. Klik "Masuk" → backend divalidasi → redirect ke /dashboard
 4. Dashboard otomatis memperbarui data tiap 3 detik
-5. Jika saldo `<= 5`, banner warning muncul otomatis
+5. Jika saldo <= 5, banner warning oranye muncul otomatis
 6. Klik "Input Token Isi Ulang" atau "Input Token Sekarang" di banner
 7. Masukkan kode token numerik
 8. Token valid → saldo bertambah, dashboard diperbarui instan
 9. Klik avatar / tombol logout → sesi dihapus, kembali ke login
-
-### Uji Cepat Low Balance
-
-1. Login dengan pelanggan `P003` untuk langsung melihat kondisi saldo rendah.
-2. Pastikan banner warning muncul di atas dashboard.
-3. Pastikan kartu saldo berubah ke warna oranye.
-4. Klik `Input Token Sekarang` dan verifikasi modal token terbuka.
-5. Klik `X` pada banner dan verifikasi banner tertutup.
 ```
 
 **Token bawaan backend untuk uji coba:**
 
-| Token | Nilai | Setara |
-|-------|-------|--------|
+| Token  | Nilai      | Setara     |
+|--------|------------|------------|
 | `1111` | +10 kredit | +100 liter |
 | `4444` | +20 kredit | +200 liter |
 
@@ -300,11 +288,11 @@ Field respons backend dipetakan ke interface frontend:
 
 ## Teknologi
 
-| Teknologi | Versi | Peran |
-|-----------|-------|-------|
-| [Next.js](https://nextjs.org/) | 14.2.3 | Framework React (App Router) |
-| [React](https://react.dev/) | 18 | UI library |
-| [TypeScript](https://www.typescriptlang.org/) | 5 | Type safety |
-| [Tailwind CSS](https://tailwindcss.com/) | 3.4 | Styling utility-first |
-| [Recharts](https://recharts.org/) | 2.12 | Grafik pemakaian harian |
-| [Google Fonts](https://fonts.google.com/) | — | Syne + Space Mono |
+| Teknologi | Versi  | Peran                              |
+|-----------|--------|------------------------------------|
+| Next.js   | 14.2.3 | Framework React (App Router)       |
+| React     | 18     | UI library                         |
+| TypeScript| 5      | Type safety                        |
+| Tailwind CSS | 3.4 | Styling utility-first             |
+| Recharts  | 2.12   | Grafik pemakaian harian            |
+| Google Fonts | —  | Syne + Space Mono                  |
